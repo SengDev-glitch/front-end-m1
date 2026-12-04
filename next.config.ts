@@ -11,7 +11,18 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+   
   },
+
+    images:{
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'cdn.dummyjson.com',
+        port: ''
+      },
+    ],
+  }
 };
 
 export default nextConfig;
