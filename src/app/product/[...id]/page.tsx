@@ -1,49 +1,50 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import ProductDetail from "@/components/product/product-deatil/ProductDetail";
 import ProductCategory from "@/components/product/ProductCategory/ProductByCategory";
+import LoadingIndicator from "@/components/unstable-network/LoadingIndicator";
 import { slugify } from "@/components/product/slug";
-import { error } from "console";
-import { h1 } from "motion/react-client";
-import { notFound } from "next/navigation";
-import React, { Suspense } from "react";
 
-
-
-export default async function ProductDetailPage({
+export default async function ProductPage({
   params,
 }: {
   params: Promise<{ id: string[] }>;
 }) {
-  const { id: segement } = await params;
+  const { id: segments } = await params;
+  if (segments.length !== 2) notFound();
 
-  const lastSegement = segement[segement.length - 1];
-  const id = lastSegement.split("-")[0];
-  if (segement.length !== 2) notFound();
-const [category, slug] = segement; 
+  const [category, slug] = segments;
 
- const getAllProuctByID = fetch(
-  `${process.env.DUMYAPI_API_URL}/products/category/${category}`,
-)
-  .then((response) => response.json())
-  .then((data) => {
-    const product = data.products.find(
-      (p: { title: string }) => slugify(p.title) === slug,
-    );
-    if (!product) notFound();
-    return product;
-  });
-
-const relatedPromise = getAllProuctByID.then((product) =>
-  fetch(
-    `${process.env.DUMYAPI_API_URL}/products/category/${product.category}`,
+  const getSingleProduct = fetch(
+    `${process.env.DUMYAPI_API_URL}/products/category/${category}`,
   )
-      .then((response) => response.json())
+    .then((res) => res.json())
+    .then((data) => {
+      const product = data.products.find(
+        (p: { title: string }) => slugify(p.title) === slug,
+      );
+      if (!product) notFound();
+      return product;
+    });
+
+  const relatedPromise = getSingleProduct.then((product) =>
+    fetch(`${process.env.DUMYAPI_API_URL}/products/category/${product.category}`)
+      .then((res) => res.json())
       .then((data) => data.products),
   );
 
   return (
-    <Suspense fallback={<h1>Is Londing...</h1>}>
-      <ProductDetail product={getAllProuctByID} />
-      <ProductCategory categoryPromise={relatedPromise} categorySlug={category} />
-    </Suspense>
+    <>
+      <Suspense fallback={<LoadingIndicator label="Loading product..." />}>
+        <ProductDetail product={getSingleProduct} />
+      </Suspense>
+
+      <Suspense fallback={<LoadingIndicator label="Loading related products..." />}>
+        <ProductCategory
+          categoryPromise={relatedPromise}
+          categorySlug={category}
+        />
+      </Suspense>
+    </>
   );
 }

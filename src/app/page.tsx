@@ -10,7 +10,7 @@ export default function Home() {
       <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-slate-200 sm:text-5xl md:text-6xl">
         <span className="block xl:inline">
           <span className="mb-1 block">Create amazing</span>
-          <span className="bg-gradient-to-r from-indigo-400 to-pink-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to from-indigo-400 to-pink-600 bg-clip-text text-transparent">
             podcast show notes
           </span>
         </span>

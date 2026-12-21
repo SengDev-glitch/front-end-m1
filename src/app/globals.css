@@ -127,4 +127,10 @@
   html {
     @apply font-sans;
   }
+
+
+}
+
+@theme inline {
+  --font-sans: var(--font-google-sans), var(--font-geist-sans), sans-serif;
 }
